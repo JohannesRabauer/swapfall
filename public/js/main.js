@@ -230,7 +230,7 @@ function drawPattern(canvas, type, attack, size = 84) {
   const st = { walls: [], holes: [], dolls: [], hats: [], crown: null }, me = 24;
   for (let i = 0; i < 49; i++) { g.fillStyle = (G.rowOf(i) + G.colOf(i)) % 2 ? '#d9ccaa' : '#efe4c9'; g.fillRect(G.colOf(i) * u, G.rowOf(i) * u, u, u); }
   if (attack) {
-    const goal = { needle: 27, scissors: 40, iron: 26, magnet: 26, spring: 29, cushion: 25, thimble: 25 }[type], from = { iron: 22, magnet: 22 }[type] ?? { needle: 21, scissors: 16 }[type] ?? me;
+    const goal = { needle: 27, scissors: 40, iron: 25, magnet: 25, spring: 29, cushion: 25, thimble: 25 }[type], from = { iron: 22, magnet: 22 }[type] ?? { needle: 21, scissors: 16 }[type] ?? me;
     g.strokeStyle = A.RED; g.lineWidth = u * 0.24; g.lineCap = 'round';
     for (const c of G.attackCells(st, type, from, goal) || []) { const x = (G.colOf(c) + 0.5) * u, y = (G.rowOf(c) + 0.5) * u, k = u * 0.24; g.beginPath(); g.moveTo(x - k, y - k); g.lineTo(x + k, y + k); g.moveTo(x + k, y - k); g.lineTo(x - k, y + k); g.stroke(); }
     dot(from);

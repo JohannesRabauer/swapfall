@@ -161,8 +161,8 @@ export class Stage {
           if (e.n >= 2) {
             this.sound('combo', e.n);
             const key = `combo${Math.min(6, e.n)}`;
-            this.pop(`${this.words(key)}`, 3.5, 2.9, Math.min(1.15, 0.6 + e.n * 0.1), '#ffd34d', 1.05);
-            if (e.points) this.pop(`+${e.points}`, 3.5, 3.9, 0.55, A.CREAM, 1.05);
+            this.pop(`${this.words(key)}`, 3.5, 2.9, Math.min(1.15, 0.6 + e.n * 0.1), '#ffd34d', 0.8);
+            if (e.points) this.pop(`+${e.points}`, 3.5, 3.9, 0.55, A.CREAM, 0.8);
             await this.tween(e.n >= 3 ? 170 : 90, () => {});
           } else if (e.points) this.pop(`+${e.points}`, 3.5, 3.4, 0.45, A.CREAM, 0.7);
           break;

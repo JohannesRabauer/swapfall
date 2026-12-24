@@ -299,7 +299,8 @@ export function attackCells(s, type, from, target) {
 }
 const burstCells = (s, cell) => [cell, ...ALL.map(([dr, dc]) => at(rowOf(cell) + dr, colOf(cell) + dc)).filter((x) => x >= 0 && !s.walls.includes(x))];
 
-/** All squares that get hit if nobody moves, including pincushions set off by others. */
+/** All squares that get hit whatever you do with your head, including pincushions set off by others.
+ *  Your own pincushion is left out: it only bursts if you stay or jump off, and the preview shows that. */
 export function dangerCells(s) {
   const hit = new Set();
   const burst = new Set();
@@ -312,7 +313,7 @@ export function dangerCells(s) {
   for (let more = true; more;) {
     more = false;
     for (const d of s.dolls) {
-      if (done.has(d.id)) continue;
+      if (done.has(d.id) || hatOn(s, d.id) >= 0) continue;
       if (burst.has(d.id) || (d.type === 'cushion' && hit.has(d.cell))) {
         done.add(d.id); more = true;
         burstCells(s, d.cell).forEach((x) => hit.add(x));
