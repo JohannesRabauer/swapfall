@@ -109,7 +109,7 @@ export const STRINGS = {
     dailyDone: 'Heute: {score}', record: 'Rekord: {score}, Etage {floor}', noRecord: 'Noch kein Rekord',
     musicOn: 'Musik an', musicOff: 'Musik aus',
     back: 'Zurück', undo: 'Zug zurück', undoLabel: 'Letzten Zug zurücknehmen, einmal pro Lauf', undoUsed: 'Du hast schon einen Zug zurückgenommen', undoEnd: 'Zug zurück', hatRecord: 'Rekord damit: {score}', hatCrown: 'Sieg mit {n} {n|Knoten|Knoten}',
-    restart: 'Neu anfangen', 
+    restart: 'Neu starten', 
     boardLabel: 'Spielbrett. Pfeiltasten wählen einen Zug, Enter spielt ihn.',
     prevHat: 'Voriger Hut', nextHat: 'Nächster Hut', prevKnot: 'Weniger Knoten', nextKnot: 'Mehr Knoten',
     locked: 'Gesperrt: {goal}', floor: 'Etage {n}', floorOf: 'Etage {n} von {m}', stitches: 'Nähte: {n}', thread: 'Faden für noch {n} {n|Zug|Züge}',
