@@ -293,7 +293,7 @@ function announce() {
 function toast(title, text) {
   const el = document.createElement('div'); el.className = 'toast'; el.innerHTML = `<b>${esc(title)}</b>${esc(text)}`; $('toasts').append(el); setTimeout(() => el.remove(), 3600);
 }
-const goalLines = () => newGoals.map((id) => `<p class="won"><b>${esc(t('goalDone', { goal: t(`g_${id}`) }))}</b> ${esc(t('unlocks', { what: reward(GOALS.find((g) => g.id === id)) }))}</p>`).join('');
+const goalLines = () => newGoals.map((id) => `<p class="won"><b>${esc(t('goalDone', { goal: t(`g_${id}`) }))}</b><br>${esc(t('unlocks', { what: reward(GOALS.find((g) => g.id === id)) }))}</p>`).join('');
 const reward = (g) => (g.hat ? t(`hat_${g.hat}`) : g.trim ? t(`trim_${g.trim}`) : t('newKnots'));
 function goalToast(id) { const g = GOALS.find((x) => x.id === id); snd.sfx.goal(); toast(t('goalDone', { goal: t(`g_${id}`) }), t('unlocks', { what: reward(g) })); }
 

@@ -92,7 +92,7 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 
 /* overlays */
 #overlay:empty { display: none; }
-#overlay { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; overflow: auto; touch-action: pan-y; padding: calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left)); background: rgba(15,32,27,.74); }
+#overlay { position: fixed; inset: 0; z-index: 5; display: grid; place-items: safe center; overflow: auto; touch-action: pan-y; padding: calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left)); background: rgba(15,32,27,.74); }
 #overlay.solid { background: none; background-color: var(--tweed); background-image: inherit; }
 body.titled { background-attachment: fixed; }
 .sheet { width: min(100%, 460px); display: grid; gap: 11px; text-align: center; }
@@ -129,7 +129,7 @@ h2 { font: 800 25px/1.12 var(--slab); text-wrap: balance; } h3 { font: 800 18px 
 @keyframes in { from { transform: translateY(-20px); opacity: 0; } }
 @media (min-aspect-ratio: 11/10) and (max-height: 560px) {
   .sheet { width: min(100%, 800px); gap: 8px; } .sheet.title { grid-template-columns: 1fr 1fr; column-gap: 20px; align-items: center; } .sheet.title .L { display: grid; gap: 6px; } .sheet.title .R { display: grid; gap: 8px; }
-  .offers { grid-template-columns: repeat(3, 1fr); } .offer { flex-direction: column; text-align: center; gap: 4px; padding: 8px; } .big { min-height: 46px; font-size: 17px; } .big.main { min-height: 54px; } .hatpick canvas { width: 80px; height: 76px; }
+  .offers { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); } .offer { flex-direction: column; text-align: center; gap: 4px; padding: 8px; } .big { min-height: 46px; font-size: 17px; } .big.main { min-height: 54px; } .hatpick canvas { width: 80px; height: 76px; }
   .end { grid-template-columns: 1fr 1fr; column-gap: 18px; align-items: center; } .end .full { grid-column: 1 / -1; } h2 { font-size: 21px; } .bigscore { font-size: 40px; } .cardy { padding: 12px 14px; }
 }
 .L, .R { display: grid; gap: 11px; }
