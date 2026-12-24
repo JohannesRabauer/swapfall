@@ -21,7 +21,7 @@ const walkTo = (s, r, c) => G.legalActions(s).find((a) => a.k === 'walk' && a.to
 
 test('the promise: a safe move exists on every one of thousands of boards', () => {
   let boards = 0;
-  const floors = new Set();
+  const floors = new Set(), rooms = new Set();
   for (const [bot, runs] of [['masher', 250], ['beginner', 110], ['greedy', 22]]) {
     for (let i = 0; i < runs; i++) {
       const hat = Object.keys(G.HATS)[i % 5];
@@ -29,7 +29,7 @@ test('the promise: a safe move exists on every one of thousands of boards', () =
       const r = rng(i + 1);
       while (s.phase !== 'over' && s.turns < 250) {
         if (s.phase === 'cleared') { G.choose(s, s.offers[Math.floor(r() * s.offers.length)]); continue; }
-        boards++; floors.add(s.floor);
+        boards++; floors.add(s.floor); if (s.room) rooms.add(s.room);
         assert.ok(G.hasSafeMove(s, 0), `${bot} ${i} turn ${s.turns} floor ${s.floor}`);
         if (s.hats[0].on === null) assert.ok(G.jumpTargets(s, 0).length, 'a headless hat always sees a head');
         G.act(s, BOTS[bot](s, r));
@@ -37,6 +37,7 @@ test('the promise: a safe move exists on every one of thousands of boards', () =
     }
   }
   assert.ok(boards > 5000, `only ${boards} boards`);
+  assert.equal(rooms.size, G.ROOMS.length, 'and every special room');
   assert.ok(floors.size > 12, 'reaches the endless floors too');
 });
 
@@ -44,7 +45,7 @@ test('the promise also holds for both hats at the start of every duel round', ()
   let boards = 0;
   for (let i = 0; i < 120; i++) {
     const trims = [[G.TRIMS[i % 8]], [G.TRIMS[(i + 3) % 8]]];
-    const s = G.newDuel({ seed: `duel${i}`, first: i % 2, trims }), r = rng(i);
+    const s = G.newDuel({ seed: `duel${i}`, first: i % 2, trims, room: [null, 'draft', 'carousel', 'wax'][i % 4] }), r = rng(i);
     while (s.phase === 'play' && s.round < 40) {
       if (s.active === s.order[0]) { boards++; assert.ok(G.hasSafeMove(s, 0) && G.hasSafeMove(s, 1), `duel ${i} round ${s.round}`); }
       G.act(s, BOTS[i % 3 ? 'beginner' : 'masher'](s, r));
@@ -57,6 +58,7 @@ test('the promise also holds for both hats at the start of every duel round', ()
 test('what the board announces is exactly what lands', () => {
   for (let i = 0; i < 60; i++) {
     const s = G.newRun({ seed: `mark${i}`, unlocked: G.TRIMS }), r = rng(i);
+    if (i % 6) { s.floor = 4; G.enterFloor(s, [], G.ROOMS[i % 6 - 1]); }
     while (s.phase === 'play' && s.turns < 40) {
       const red = G.dangerCells(s), p = G.preview(s, { k: 'wait', to: s.hats[0].cell });
       const hit = new Set(p.ev.flatMap((e) => (e.t === 'fire' ? e.shots.flatMap((x) => x.cells) : e.t === 'burst' ? e.cells : [])));
@@ -165,4 +167,63 @@ test('skill pays, and careful but dull play does not last for ever', () => {
   }
   assert.ok(med.beginner[0] > med.masher[0] * 1.5 && med.careful[0] > med.beginner[0] && med.greedy[0] > med.careful[0] * 1.5, JSON.stringify(med));
   assert.ok(med.beginner[1] >= 10 && med.beginner[1] <= 45, `beginner turns ${med.beginner[1]}`);
+});
+
+test('nearly every turn offers a real choice: safe moves that do not all achieve the same', () => {
+  let turns = 0, flat = 0, single = 0;
+  for (let i = 0; i < 25; i++) {
+    const s = G.newRun({ seed: `choice${i}`, unlocked: G.TRIMS }), r = rng(i);
+    while (s.phase !== 'over' && s.turns < 80) {
+      if (s.phase === 'cleared') { G.choose(s, s.offers[0]); continue; }
+      const safe = G.legalActions(s).filter((a) => a.k !== 'wait').map((a) => G.preview(s, a)).filter((p) => p.safe);
+      turns++; if (new Set(safe.map((p) => p.ko + 2 * p.jewels)).size < 2) flat++; if (safe.length < 2) single++;
+      G.act(s, BOTS.greedy(s, r));
+    }
+  }
+  assert.ok(flat / turns < 0.12, `${flat} of ${turns} turns without a choice`);
+  assert.ok(single / turns < 0.03, `${single} of ${turns} turns with one safe move`);
+});
+
+test('draughty hall: the wind moves everyone but your own head, also into a shot or a hole', () => {
+  const s = blank([['iron', 0, 0], ['scissors', 3, 1], ['scissors', 3, 2], ['scissors', 5, 4]], 0, { room: 'draft', wind: 1, holes: [G.at(5, 5)] });
+  s.dolls.forEach((d) => { d.atk = null; d.lit = false; });
+  const p = G.preview(s, { k: 'wait', to: 0 });
+  assert.deepEqual(p.state.dolls.map((d) => d.cell), [0, G.at(3, 2), G.at(3, 3)]); assert.equal(p.ko, 1);
+});
+
+test('carousel: the ring carries everyone on it, you included, without collisions', () => {
+  const s = blank([['iron', 1, 1], ['needle', 1, 2], ['needle', 3, 3], ['needle', 2, 1]], 0, { room: 'carousel' });
+  s.dolls.forEach((d) => { d.atk = null; d.lit = false; });
+  const p = G.preview(s, { k: 'wait', to: G.at(1, 1) });
+  assert.deepEqual(p.state.dolls.map((d) => d.cell), [G.at(1, 2), G.at(1, 3), G.at(3, 3), G.at(1, 1)]); assert.equal(p.state.hats[0].cell, G.at(1, 2));
+});
+
+test('waxed floor: walkers and shoved dolls slide until something stops them', () => {
+  const s = blank([['iron', 3, 1], ['needle', 3, 3]], 0, { room: 'wax' });
+  assert.ok(walkTo(s, 3, 2)); assert.ok(walkTo(s, 0, 1)); assert.equal(walkTo(s, 2, 1), undefined);
+  assert.equal(G.dollById(G.preview(s, walkTo(s, 3, 2)).state, 2).cell, G.at(3, 6));
+});
+
+test('hot heads, courier and big moves: patience, thread and winding back', () => {
+  const hot = G.newRun({ seed: 3 }); G.enterFloor(hot, [], 'hot'); assert.equal(G.wearerOf(hot, 0).patience, 1);
+  const c = blank([['needle', 3, 3], ['needle', 3, 0]], 0, { room: 'courier' }); c.dolls[1].gift = true; c.dolls[0].atk = null;
+  c.dolls.push({ ...c.dolls[1], id: 3, cell: G.at(3, 6), gift: false, atk: { cells: [G.at(3, 0)], from: G.at(3, 6), cell: G.at(3, 3), hat: 0 } });
+  G.act(c, walkTo(c, 0, 3)); assert.equal(c.thread, 9 + 2 - 1);
+  const four = blank([['needle', 3, 3], ['needle', 3, 0], ['needle', 3, 6], ['needle', 3, 1], ['needle', 3, 5]]);
+  G.act(four, walkTo(four, 1, 3)); assert.equal(four.lastTurn.n, 4); assert.equal(four.thread, 9);
+});
+
+test('trapdoors: two different rooms with a gift, and the chosen one is what you get', () => {
+  for (let i = 0; i < 40; i++) {
+    const s = G.newRun({ seed: `door${i}` }); s.floor = 4; s.phase = 'play'; s.crown = { on: null, jewels: 0, max: 3 }; if (i % 2) s.hats[0].stitches = 2;
+    G.act(s, G.legalActions(s).find((a) => G.isSafe(s, 0, a)));
+    if (s.phase !== 'cleared') continue;
+    const d = s.offers.map((o) => o.split(':')); assert.equal(d.length, 2); assert.notEqual(d[0][1], d[1][1]); assert.ok(d.every((x) => G.ROOMS.includes(x[1]) && G.GIFTS.includes(x[2])));
+    G.choose(s, s.offers[1]); assert.equal(s.room, d[1][1]); assert.equal(s.floor, 5);
+  }
+});
+
+test('a run saved before the special rooms existed can still be finished', () => {
+  const s = G.newRun({ seed: 'old' }); for (const k of ['room', 'wind', 'glue']) delete s[k];
+  s.phase = 'cleared'; s.floor = 3; s.offers = ['fall']; G.choose(s, 'fall'); assert.equal(s.floor, 4); assert.ok(G.hasSafeMove(s, 0));
 });

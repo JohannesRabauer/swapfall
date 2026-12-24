@@ -1,5 +1,5 @@
 // Goals teach better play; each one unlocks something that changes how you play.
-import { START_TRIMS, LAST_FLOOR } from './game.js';
+import { START_TRIMS, LAST_FLOOR, ROOMS } from './game.js';
 
 export const GOALS = [
   { id: 'triple', hat: 'bowler' },
@@ -10,11 +10,12 @@ export const GOALS = [
   { id: 'clean', trim: 'lining' },
   { id: 'score', trim: 'spool' },
   { id: 'five', hat: 'propeller' },
+  { id: 'rooms', hat: 'cowboy' },
   { id: 'win', knots: true },
 ];
 
-/** Goals reached by the turn that produced `ev`, given the state after it. */
-export function reached(s, ev) {
+/** Goals reached by the turn that produced `ev`, given the state after it. `rooms` holds the special rooms cleared so far. */
+export function reached(s, ev, rooms = {}) {
   if (s.mode !== 'run') return [];
   const out = [];
   const tally = ev.find((e) => e.t === 'tally');
@@ -31,6 +32,7 @@ export function reached(s, ev) {
     if (s.floor >= 2 && s.floorStats.walks === 0) out.push('jumpy');
     if (s.floor >= 3 && clear.clean && clear.thread >= 4) out.push('clean');
   }
+  if (ROOMS.every((r) => rooms[r])) out.push('rooms');
   if (s.hats[0].score >= 5000) out.push('score');
   return out;
 }

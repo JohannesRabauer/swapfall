@@ -5,35 +5,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <title>Swapfall</title>
 <meta name="description" content="A turn-based slapstick game in which you are a hat.">
-<meta name="theme-color" content="#1f3d35">
+<meta name="theme-color" content="#5f9c86">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="series.css">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="gs">
 <main id="app">
+  <section id="top">
+    <div class="run"><b id="score" class="gs-score">0</b><div id="stitches" class="stitches" role="img"></div></div>
+    <div class="two mid"><strong id="duelScore" class="gs-score"></strong><span id="duelRound" class="gs-label"></span></div>
+  </section>
+  <section id="tools">
+    <button id="muteBtn" type="button" class="gs-btn icon"></button>
+    <button id="menuBtn" type="button" class="gs-btn icon"></button>
+  </section>
   <section id="hud">
-    <div class="hud-main">
+    <div class="run hud-main">
       <div class="hud-floor"><strong id="floorName"></strong><span id="themeName"></span></div>
-      <div id="goal" class="goal"><span class="bar"><i id="goalBar"></i></span><b id="goalText"></b></div>
+      <div id="goal" class="goal" role="img"><span class="bar"><i id="goalBar"></i></span><b id="goalText"></b></div>
     </div>
-    <div id="threadBox" class="thread"><canvas id="spool" width="72" height="72" aria-hidden="true"></canvas><b id="threadNum"></b><small data-t="threadShort"></small></div>
-    <div class="hud-side"><div id="stitches" class="stitches" role="img"></div><div class="score"><b id="score">0</b></div></div>
-    <div id="duelHud" hidden>
-      <div class="side" id="side0"><b></b><span class="st"></span><i></i></div>
-      <div class="mid"><strong id="duelScore"></strong><span id="duelRound"></span></div>
-      <div class="side" id="side1"><b></b><span class="st"></span><i></i></div>
-    </div>
+    <div class="run thread" id="threadBox" role="img"><canvas id="spool" width="72" height="72" aria-hidden="true"></canvas><b id="threadNum"></b><small data-t="threadShort"></small></div>
+    <div class="two side" id="side0"><b></b><span class="st"></span><i></i></div>
+    <div class="two side" id="side1"><b></b><span class="st"></span><i></i></div>
   </section>
   <section id="boardBox"><canvas id="board" tabindex="0" role="application"></canvas></section>
   <section id="panel">
     <div id="banner" aria-hidden="true"></div>
     <div id="card"><canvas id="pattern" aria-hidden="true"></canvas><div class="card-text"><small id="cardTop"></small><strong id="cardName"></strong><p id="cardText"></p></div></div>
-    <p id="coach"></p>
-    <div id="tools">
-      <button id="undoBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4 12l5 5M4 12h10a6 6 0 0 1 0 12" transform="translate(0 -3)"/></svg><span data-t="undo"></span></button>
-      <button id="muteBtn" type="button" class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16 9q3 3 0 6M18.5 6.5q5 5.5 0 11"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg></button>
-      <button id="menuBtn" type="button" class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    </div>
+    <div id="hintRow"><p id="coach" class="gs-hint"></p>
+      <button id="undoBtn" type="button" class="gs-btn icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5 3.500 9.500 8 14M4 9.500h10.500a5 5 0 0 1 0 10H8"/></svg></button></div>
   </section>
 </main>
 <div id="overlay"></div>

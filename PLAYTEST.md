@@ -20,14 +20,26 @@ Played by hand move by move (opening, floor 2, floor 5, start of a duel), and in
 | The two-player intro was wider than a phone in portrait | Fixed picture widths |
 | "3 in one turn" was reached on the first tap | Goal raised to 4, the big one to 6, score goal to 5,000 |
 
+## Second round: look, choices, reasons to return
+
+| Found | Changed |
+|---|---|
+| In 30% of all turns every safe move knocked out the same number, so it did not matter which one you took | New dolls are dealt up to five times and the first layout with a real choice is kept. Now about 4%; turns with only one safe move fell from about 5% to almost none |
+| Four or more at once were possible in about a quarter of turns on the main floors | Now in more than a third, with a counter on every falling doll, a freeze, confetti and gasping survivors. Four at once also wind one turn of thread back on |
+| Nothing new after the ninth floor except bigger numbers | Every other floor ends at two trapdoors. Five special rooms bend one rule each, and each door comes with a gift |
+| You could not tell a good turn from the best one | "Best move!" on strong turns, and the share of best moves on the end screen |
+| All needles looked the same | Three cloths per kind, and scarves, bow ties, glasses or moustaches. Dolls aim, sweat on red squares, panic, gasp, beam under your hat and grumble before they throw you off |
+| "Faden: noch 1 Züge", "Sie treffen sich selbst" (hit themselves), "ihn" for the needle, "1 turns left" | Plural forms, and all texts reread in both languages |
+
 ## Balance (60 runs per bot)
 
 | Bot | Median turns | Median floor | Reaches the ending |
 |---|---|---|---|
-| Taps anything | about 5 | 1 | never |
-| Beginner | 22 | 4 | 2 of 60 |
-| Careful, no planning | 58 | 8 | 22 of 60 |
-| Counts hits one move ahead | 161 | 20 | 48 of 60 |
+| Beginner | 30 (was 22) | 5 (was 4) | 3 of 60 |
+| Careful, no planning | 91 | 10 | 31 of 60 |
+| Counts hits one move ahead | 198 | 20 | 59 of 60 |
+
+The special rooms are about as hard as the same floor without one; the carousel is the hardest for beginners.
 
 Duel: whoever starts wins about half of the rounds; the stronger bot wins about nine out of ten.
 

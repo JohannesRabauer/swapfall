@@ -22,11 +22,16 @@ export const HATS = {
   fez: { stitches: 3, trims: ['rubber'], thread: -1 },
   witch: { stitches: 3, trims: ['lining'], patience: -1 },
   propeller: { stitches: 3, trims: ['ribbon'], noDiag: true },
+  cowboy: { stitches: 3, trims: ['buckle'], thread: -1 },
 };
 export const PATIENCE = 3;
 export const LAST_FLOOR = 9;
 export const MAX_KNOT = 5;
 export const DUEL_ROUNDS = 10;
+/** Special rooms behind the trapdoors. Each one bends a single rule for one floor. */
+export const ROOMS = ['draft', 'carousel', 'wax', 'hot', 'courier'];
+export const GIFTS = ['mend', 'thread', 'glue'];
+export const REWIND = 4; // this many at once wind one turn of thread back on
 
 // ---------- random ----------
 
@@ -55,14 +60,14 @@ export function hashSeed(text) {
 const FLOORS = [
   null,
   { fresh: 'needle', pool: { needle: 1 }, pop: 3, quota: 6, thread: 7 },
-  { fresh: 'scissors', pool: { needle: 2, scissors: 2 }, pop: 4, quota: 8, thread: 7 },
-  { fresh: 'iron', pool: { needle: 2, scissors: 2, iron: 2 }, pop: 5, quota: 11, thread: 8, holes: 3 },
-  { fresh: 'crown', pool: { needle: 2, scissors: 2, iron: 1 }, pop: 5, jewels: 2, thread: 8 },
-  { fresh: 'cushion', pool: { needle: 2, scissors: 2, iron: 1, cushion: 3 }, pop: 5, quota: 15, thread: 8 },
-  { fresh: 'spring', pool: { needle: 2, scissors: 1, iron: 1, cushion: 1, spring: 3 }, pop: 6, quota: 17, thread: 8, walls: 3 },
-  { fresh: 'magnet', pool: { needle: 2, scissors: 2, iron: 1, cushion: 2, spring: 1, magnet: 2 }, pop: 6, quota: 18, thread: 8, holes: 3 },
-  { fresh: 'thimble', pool: { needle: 2, scissors: 2, iron: 1, cushion: 2, spring: 1, magnet: 1, thimble: 2 }, pop: 6, quota: 19, thread: 8, walls: 2, holes: 2 },
-  { fresh: 'crown', pool: { needle: 2, scissors: 2, iron: 2, cushion: 1, spring: 1, magnet: 1 }, pop: 7, jewels: 4, thread: 12 },
+  { fresh: 'scissors', pool: { needle: 2, scissors: 2 }, pop: 4, quota: 9, thread: 7 },
+  { fresh: 'iron', pool: { needle: 2, scissors: 2, iron: 2 }, pop: 5, quota: 13, thread: 8, holes: 3 },
+  { fresh: 'crown', pool: { needle: 2, scissors: 2, iron: 1 }, pop: 5, jewels: 3, thread: 8 },
+  { fresh: 'cushion', pool: { needle: 2, scissors: 2, iron: 1, cushion: 3 }, pop: 5, quota: 18, thread: 8 },
+  { fresh: 'spring', pool: { needle: 2, scissors: 1, iron: 1, cushion: 1, spring: 3 }, pop: 6, quota: 21, thread: 8, walls: 3 },
+  { fresh: 'magnet', pool: { needle: 2, scissors: 2, iron: 1, cushion: 2, spring: 1, magnet: 2 }, pop: 6, quota: 23, thread: 8, holes: 3 },
+  { fresh: 'thimble', pool: { needle: 2, scissors: 2, iron: 1, cushion: 2, spring: 1, magnet: 1, thimble: 2 }, pop: 6, quota: 23, thread: 8, walls: 2, holes: 2 },
+  { fresh: 'crown', pool: { needle: 2, scissors: 2, iron: 2, cushion: 1, spring: 1, magnet: 1 }, pop: 7, jewels: 6, thread: 11 },
 ];
 // After the ending the workshop goes on for ever; every floor has a theme of its own.
 export const THEMES = ['needles', 'fireworks', 'stampede', 'moths', 'armoury'];
@@ -74,17 +79,20 @@ const THEME_CFG = {
   armoury: { pool: { thimble: 2, cushion: 2, needle: 3, iron: 1 }, holes: 2 },
 };
 
-export function floorConfig(floor, knot = 0) {
+export function floorConfig(floor, knot = 0, room = null) {
   let c;
   if (floor <= LAST_FLOOR) c = { ...FLOORS[floor] };
   else {
     const e = floor - LAST_FLOOR;
-    if (e % 5 === 0) c = { ...FLOORS[LAST_FLOOR], fresh: 'crown', pop: 7, jewels: 4 + e / 5, thread: 12 };
+    if (e % 5 === 0) c = { ...FLOORS[LAST_FLOOR], fresh: 'crown', pop: 7, jewels: 7 + e / 5, thread: 11 };
     else {
       const theme = THEMES[(e - 1 - Math.floor(e / 5)) % THEMES.length];
-      c = { ...THEME_CFG[theme], theme, pop: 7, quota: 20 + Math.floor(1.5 * e), thread: 8 };
+      c = { ...THEME_CFG[theme], theme, pop: 7, quota: 26 + Math.floor(2.4 * e), thread: 8 };
     }
   }
+  if (room) c.room = room;
+  if (room === 'carousel') c.holes = c.walls = 0;
+  if (room === 'courier') c.thread -= 3;
   if (knot >= 1) c.thread -= 1;
   if (knot >= 2) c.pop += 1;
   if (knot >= 4 && c.jewels) c.jewels += 1;
@@ -103,22 +111,21 @@ export function newRun({ seed = 1, hat = 'tophat', knot = 0, unlocked = START_TR
   const s = {
     mode: 'run', rng: hashSeed(seed), seed, hats: [newHat(hat)], knot, unlocked: [...unlocked],
     floor: 0, dolls: [], nextId: 1, walls: [], holes: [], turns: 0, active: 0, order: [0],
-    stats: { kos: 0, best: 0, jumps: 0, walks: 0, hits: 0 }, phase: 'play', cause: null,
+    stats: { kos: 0, best: 0, jumps: 0, walks: 0, hits: 0 }, phase: 'play', cause: null, room: null, wind: 0,
   };
   if (knot >= 3) { s.hats[0].max = Math.min(2, s.hats[0].max); s.hats[0].stitches = s.hats[0].max; }
   enterFloor(s);
   return s;
 }
 
-export function newDuel({ seed = 1, trims = [[], []], first = 0 } = {}) {
+export function newDuel({ seed = 1, trims = [[], []], first = 0, room = null } = {}) {
   const s = {
-    mode: 'duel', rng: hashSeed(seed), seed, hats: [newHat('tophat', trims[0]), newHat('bowler', [])], knot: 0,
+    mode: 'duel', rng: hashSeed(seed), seed, hats: [newHat('bowler'), newHat('tophat')], knot: 0,
     unlocked: [], floor: 0, dolls: [], nextId: 1, walls: [], holes: [], turns: 0, round: 1,
-    order: [first, 1 - first], active: first, stats: { kos: 0, best: 0, jumps: 0, walks: 0, hits: 0 }, phase: 'play', cause: null,
+    order: [first, 1 - first], active: first, stats: { kos: 0, best: 0, jumps: 0, walks: 0, hits: 0 }, phase: 'play', cause: null, room, wind: 1,
   };
   // In a duel both hats are equal; only their looks and the trims they won differ.
-  s.hats[1].trims = [...trims[1]];
-  s.hats.forEach((h) => { h.stitches = h.max = 3; });
+  s.hats.forEach((h, i) => { h.stitches = h.max = 3; h.trims = [...trims[i]]; });
   s.cfg = { pool: { needle: 2, scissors: 2 }, pop: 6 };
   s.turnKo = emptyTurn();
   [[at(3, 1), 'needle'], [at(3, 5), 'needle']].forEach(([cell, type], i) => {
@@ -137,16 +144,17 @@ function addDoll(s, type, cell) {
   s.dolls.push(d);
   return d;
 }
-const maxPatience = (s, h) => PATIENCE + (h.trims.includes('sweatband') ? 1 : 0) + (HATS[h.kind].patience && s.mode === 'run' ? HATS[h.kind].patience : 0);
+const maxPatience = (s, h) => Math.max(1, (s.room === 'hot' ? 1 : PATIENCE + (s.glue ? 1 : 0) + (HATS[h.kind].patience && s.mode === 'run' ? HATS[h.kind].patience : 0)) + (h.trims.includes('sweatband') ? 1 : 0));
 
-export function enterFloor(s, ev = []) {
+export function enterFloor(s, ev = [], room = null, gift = null) {
   s.floor++;
-  const c = (s.cfg = floorConfig(s.floor, s.knot));
+  s.room = room; s.glue = gift === 'glue'; s.wind = room === 'draft' ? Math.floor(random(s) * 4) : 0;
+  const c = (s.cfg = floorConfig(s.floor, s.knot, room));
   const h = s.hats[0];
   s.phase = 'play'; s.dolls = []; s.walls = []; s.holes = []; s.ko = 0; s.offers = null;
   s.quota = c.quota || 0;
   s.crown = c.jewels ? { on: null, jewels: c.jewels, max: c.jewels } : null;
-  s.thread = c.thread + (h.trims.includes('spool') ? 2 : 0) + (HATS[h.kind].thread || 0);
+  s.thread = c.thread + (h.trims.includes('spool') ? 2 : 0) + (HATS[h.kind].thread || 0) + (gift === 'thread' ? 2 : 0);
   s.floorStats = { turns: 0, walks: 0, hits: 0 };
   s.turnKo = emptyTurn();
   const start = 24;
@@ -165,9 +173,8 @@ export function enterFloor(s, ev = []) {
     // Two more are still asleep, so there is a safe head to jump to on either side.
     for (const cell of [at(3, 0), at(3, 6)]) addDoll(s, 'needle', cell);
     for (const cell of [at(1, 5), at(5, 1)]) addDoll(s, 'needle', cell).dizzy = 1;
-  } else refill(s, ev);
-  if (s.crown) s.crown.on = crownHead(s, start);
-  aimAll(s, ev);
+    aimAll(s, ev);
+  } else deal(s, ev, () => { if (s.crown) s.crown.on = crownHead(s, start); });
   return s;
 }
 
@@ -197,6 +204,13 @@ function freeCells(s) {
   return out;
 }
 
+function slide(s, x, dr, dc) {
+  for (;;) {
+    const y = at(rowOf(x) + dr, colOf(x) + dc);
+    if (!open(s, y)) return x;
+    x = y;
+  }
+}
 export function walkCells(s, d) {
   const out = [];
   const r = rowOf(d.cell), c = colOf(d.cell);
@@ -205,13 +219,16 @@ export function walkCells(s, d) {
       for (let k = 1; k < N; k++) {
         const x = at(r + dr * k, c + dc * k);
         if (!open(s, x)) break;
+        if (s.room === 'wax' && k > 1) out.pop(); // on wax you only stop where something stops you
         out.push(x);
       }
     }
   } else {
     for (const [dr, dc] of d.type === 'spring' ? KNIGHT : ALL) {
-      const x = at(r + dr, c + dc);
-      if (open(s, x)) out.push(x);
+      let x = at(r + dr, c + dc);
+      if (!open(s, x)) continue;
+      if (s.room === 'wax' && d.type !== 'spring') x = slide(s, x, dr, dc);
+      out.push(x);
     }
   }
   return out;
@@ -302,6 +319,7 @@ const burstCells = (s, cell) => [cell, ...ALL.map(([dr, dc]) => at(rowOf(cell) +
 /** All squares that get hit whatever you do with your head, including pincushions set off by others.
  *  Your own pincushion is left out: it only bursts if you stay or jump off, and the preview shows that. */
 export function dangerCells(s) {
+  if (s.room === 'draft' || s.room === 'carousel') { s = clone(s); drift(s, []); }
   const hit = new Set();
   const burst = new Set();
   for (const d of s.dolls) {
@@ -334,6 +352,7 @@ function knockOut(s, d, by, ev, how) {
     if (d.shoved) s.turnKo.shoved++;
   } else { s.hats[worn].on = null; s.hats[worn].cell = d.cell; }
   if (s.crown && s.crown.on === d.id) { s.crown.jewels--; s.crown.on = null; s.turnKo.jewels++; ev.push({ t: 'jewel', cell: d.cell, left: s.crown.jewels }); }
+  if (d.gift && s.mode === 'run' && worn < 0) { s.thread += 2; ev.push({ t: 'gift', cell: d.cell }); }
   ev.push({ t: 'ko', id: d.id, cell: d.cell, how, worn });
 }
 
@@ -348,13 +367,19 @@ function shift(s, center, inward, by, ev) {
       if (!d) continue;
       if (inward && k === 1) break;
       const sign = inward ? -1 : 1;
-      moves.push([d, at(rowOf(x) + dr * sign, colOf(x) + dc * sign)]);
+      moves.push([d, at(rowOf(x) + dr * sign, colOf(x) + dc * sign), dr * sign, dc * sign]);
       break;
     }
   }
   const moved = [];
-  for (const [d, to] of moves) {
+  for (const [d, first, dr, dc] of moves) {
+    let to = first;
     if (to < 0 || s.walls.includes(to) || dollAt(s, to) || floorHatAt(s, to)) { moved.push({ id: d.id, to: d.cell, dir: to }); continue; }
+    if (s.room === 'wax' && !s.holes.includes(to)) {
+      to = slide(s, to, dr, dc);
+      const next = at(rowOf(to) + dr, colOf(to) + dc);
+      if (s.holes.includes(next)) to = next;
+    }
     d.cell = to; d.shoved = true;
     const worn = hatOn(s, d.id);
     if (worn >= 0) s.hats[worn].cell = to;
@@ -419,7 +444,7 @@ function perform(s, i, a, ev) {
     }
     const other = hatOn(s, d.id);
     h.on = d.id; h.cell = d.cell; h.fresh = true;
-    d.atk = null; d.lit = false; d.doze = false; d.dizzy = 0;
+    d.atk = null; d.lit = false; d.doze = false; d.dizzy = 0; d.gift = false;
     d.patience = maxPatience(s, h);
     ev.push({ t: 'jump', hat: i, id: d.id, from, to: d.cell, path: a.path || [from, d.cell], left: w ? w.id : null, lit: !!(w && w.lit) });
     if (other >= 0) {
@@ -433,7 +458,35 @@ function perform(s, i, a, ev) {
   } else ev.push({ t: 'wait', hat: i });
 }
 
+export const RING = [8, 9, 10, 11, 12, 19, 26, 33, 40, 39, 38, 37, 36, 29, 22, 15];
+export const WINDS = ORTH;
+/** Rooms that move everybody after your turn and before the shots land. */
+function drift(s, ev) {
+  const moved = [];
+  if (s.room === 'carousel') {
+    const next = (c) => (RING.includes(c) ? RING[(RING.indexOf(c) + 1) % RING.length] : c);
+    for (const d of s.dolls) if (RING.includes(d.cell)) { d.cell = next(d.cell); moved.push({ id: d.id, to: d.cell }); }
+    s.hats.forEach((h) => { h.cell = next(h.cell); });
+    ev.push({ t: 'drift', moved, hats: s.hats.map((h) => h.cell) });
+  } else if (s.room === 'draft') {
+    const [dr, dc] = WINDS[s.wind];
+    const far = (d) => rowOf(d.cell) * dr + colOf(d.cell) * dc;
+    const fell = [];
+    for (const d of [...s.dolls].sort((a, b) => far(b) - far(a))) {
+      if (hatOn(s, d.id) >= 0) continue; // whoever wears you holds on tight
+      const to = at(rowOf(d.cell) + dr, colOf(d.cell) + dc);
+      if (to < 0 || s.walls.includes(to) || dollAt(s, to) || floorHatAt(s, to)) continue;
+      d.cell = to; moved.push({ id: d.id, to });
+      if (s.holes.includes(to)) { fell.push(d); s.dolls.splice(s.dolls.indexOf(d), 1); }
+    }
+    s.dolls.push(...fell);
+    ev.push({ t: 'drift', moved, wind: s.wind });
+    for (const d of fell) knockOut(s, d, d.atk ? d.atk.hat : s.order[s.order.length - 1], ev, 'hole');
+  }
+}
+
 function strike(s, ev) {
+  drift(s, ev);
   const by = new Map(); // square -> hat that drew the shot there
   const shots = [];
   const queue = [];
@@ -524,7 +577,9 @@ function endRound(s, ev) {
     s.stats.best = Math.max(s.stats.best, k.n);
     if (s.mode === 'run') { s.ko += k.n; s.hats[0].score += 100 * k.jewels; }
   }
-  ev.push({ t: 'tally', n: k.n, points: s.mode === 'run' ? 10 * k.n * k.n + 100 * k.jewels : 0, bursts: k.bursts, shoved: k.shoved, by: [...k.by], jewels: k.jewels });
+  const wound = s.mode === 'run' && k.n >= REWIND ? 1 : 0;
+  if (wound) s.thread++;
+  ev.push({ t: 'tally', wound, n: k.n, points: s.mode === 'run' ? 10 * k.n * k.n + 100 * k.jewels : 0, bursts: k.bursts, shoved: k.shoved, by: [...k.by], jewels: k.jewels });
   s.hats.forEach((h, i) => {
     const headless = h.on === null && h.floorTurns > 0;
     if (hit[i] || headless) {
@@ -570,8 +625,8 @@ function endRound(s, ev) {
     ev.push({ t: 'hurt', hat: 0, left: h.stitches, why: 'thread' });
   }
   if (h.stitches <= 0) { s.phase = 'over'; ev.push({ t: 'over' }); return; }
-  refill(s, ev);
-  aimAll(s, ev);
+  if (s.room === 'draft') s.wind = (s.wind + 1) % 4;
+  deal(s, ev);
 }
 
 function endDuelRound(s, ev) {
@@ -592,6 +647,7 @@ function endDuelRound(s, ev) {
   s.round++;
   s.order.reverse();
   s.active = s.order[0];
+  if (s.room === 'draft') s.wind = (s.wind + 1) % 4;
   if (s.round === 3) s.cfg.pool.iron = 2;
   if (s.round === 5) { s.cfg.pool.cushion = 3; s.cfg.pop = 7; }
   if (s.round === 7) { s.cfg.pool.spring = 2; s.cfg.pool.magnet = 2; s.cfg.pop = 8; }
@@ -602,9 +658,23 @@ function endDuelRound(s, ev) {
 // ---------- between floors ----------
 
 /** Not every floor offers a trim: a run ends with about half of them, so builds stay different. */
-const sewingFloor = (f) => f <= 2 || (f <= LAST_FLOOR ? f % 2 === 0 || f === LAST_FLOOR : f % 2 === 1);
+const sewingFloor = (f) => f <= 2 || f % 2 === 1;
+/** The other floors end at two trapdoors: which rule do you bend next, and what do you get for it? */
+function makeDoors(s) {
+  const h = s.hats[0];
+  const rooms = ROOMS.filter((r) => r !== s.room);
+  const gifts = GIFTS.filter((g) => g !== 'mend' || h.stitches < h.max);
+  return [0, 1].map(() => {
+    const room = rooms.splice(Math.floor(random(s) * rooms.length), 1)[0];
+    const fit = gifts.filter((g) => g !== 'glue' || room !== 'hot');
+    const gift = pick(s, fit);
+    gifts.splice(gifts.indexOf(gift), 1);
+    if (!gifts.some((g) => g !== 'glue')) gifts.push('thread');
+    return `door:${room}:${gift}`;
+  });
+}
 function makeOffers(s) {
-  if (!sewingFloor(s.floor)) return ['fall'];
+  if (!sewingFloor(s.floor)) return makeDoors(s);
   const h = s.hats[0];
   const pool = s.unlocked.filter((t) => !h.trims.includes(t) && !(t === 'buckle' && h.trims.includes('lead')) && !(t === 'lead' && h.trims.includes('buckle')));
   const out = [];
@@ -619,13 +689,38 @@ export function choose(s, offer) {
   const ev = [];
   if (s.phase !== 'cleared' || !s.offers.includes(offer)) return ev;
   const h = s.hats[0];
-  if (offer === 'mend') h.stitches = Math.min(h.max, h.stitches + 1);
-  else if (offer !== 'fall') h.trims.push(offer);
-  enterFloor(s, ev);
+  const [kind, room, gift] = offer.split(':');
+  if (offer === 'mend' || gift === 'mend') h.stitches = Math.min(h.max, h.stitches + 1);
+  else if (kind !== 'door' && offer !== 'fall') h.trims.push(offer);
+  enterFloor(s, ev, room, gift);
   return ev;
 }
 
 // ---------- the dolls' side ----------
+
+/** Drops in new dolls and lets everyone aim. Of a few throws it keeps the first one that leaves a real
+ *  choice: several safe moves that do not all achieve the same, and one worth finding. */
+function deal(s, ev, crown = () => {}) {
+  let best = null;
+  for (let i = 0; i < 5; i++) {
+    const t = clone(s), e = [];
+    const run = () => { refill(s, e); crown(); aimAll(s, e); return richness(s); };
+    const score = run();
+    const got = { state: { ...s }, e, score };
+    if (!best || score > best.score) best = got;
+    const { rng } = s;
+    if (score >= 4) break;
+    Object.assign(s, t, { rng });
+  }
+  const { rng } = s;
+  Object.assign(s, best.state, { rng });
+  ev.push(...best.e);
+}
+function richness(s) {
+  const ok = legalActions(s, 0).filter((a) => a.k !== 'wait').map((a) => preview(s, a, 0)).filter((p) => p.safe).map((p) => p.ko + 2 * p.jewels);
+  const top = Math.max(0, ...ok);
+  return Math.min(3, new Set(ok).size) + (top >= 3 ? 1 : 0) - (ok.length < 2 ? 2 : 0) - (top < 2 ? 1 : 0);
+}
 
 function refill(s, ev) {
   const others = s.dolls.filter((d) => hatOn(s, d.id) < 0).length;
@@ -666,6 +761,10 @@ function aimAll(s, ev) {
         ev.push({ t: 'crown', to: s.crown.on, from: old });
       }
     }
+  }
+  if (s.room === 'courier' && s.mode === 'run' && !s.dolls.some((d) => d.gift)) {
+    const list = s.dolls.filter((d) => hatOn(s, d.id) < 0 && s.crown?.on !== d.id);
+    if (list.length) { const d = pick(s, list); d.gift = true; ev.push({ t: 'courier', id: d.id }); }
   }
   const steps = [];
   for (const d of s.dolls) {
