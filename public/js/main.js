@@ -429,7 +429,7 @@ async function loopTrick() {
 
 // ---------- duel ----------
 function duelIntro() {
-  const draw = () => { sheet('sub', `<div class="sheet cardy"><h2>${esc(t('duel'))}</h2><div class="row"><canvas data-hat="tophat" style="height:92px"></canvas><canvas data-hat="bowler" style="height:92px"></canvas></div><p>${esc(t('duelIntro'))}</p><p><b>${esc(t('duelFirst'))}</b></p><button class="big main" id="go" type="button">${esc(t('duelGo'))}</button><button class="mini" id="back" type="button">${esc(t('back'))}</button></div>`); on('#go', startDuel); on('#back', showTitle); redraw = draw; };
+  const draw = () => { sheet('sub', `<div class="sheet cardy"><h2>${esc(t('duel'))}</h2><div class="row"><canvas class="fix" data-hat="tophat" style="width:112px;height:92px"></canvas><canvas class="fix" data-hat="bowler" style="width:112px;height:92px"></canvas></div><p>${esc(t('duelIntro'))}</p><p><b>${esc(t('duelFirst'))}</b></p><button class="big main" id="go" type="button">${esc(t('duelGo'))}</button><button class="mini" id="back" type="button">${esc(t('back'))}</button></div>`); on('#go', startDuel); on('#back', showTitle); redraw = draw; };
   extra = showTitle; draw(); focusFirst('#go');
 }
 function duelOver() {

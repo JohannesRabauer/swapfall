@@ -71,24 +71,29 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 #banner.show { opacity: 1; transform: translate(-50%, 0) rotate(-1.5deg); }
 #banner strong { font: 800 20px/1.15 var(--slab); display: block; } #banner span { font-size: 14px; }
 
-/* phone on its side and desktop: board in the middle, the rest beside it */
-@media (min-aspect-ratio: 11/10) {
-  #app { grid-template: minmax(0, 1fr) / minmax(170px, 1fr) auto minmax(190px, 1fr); gap: 10px; padding-left: calc(10px + env(safe-area-inset-left)); padding-right: calc(10px + env(safe-area-inset-right)); padding-top: calc(3px + env(safe-area-inset-top)); padding-bottom: calc(3px + env(safe-area-inset-bottom)); }
-  #boardBox { width: min(calc((100dvh - 8px) * 7.36 / 7.9), 766px); }
+/* phone on its side and desktop: board in the middle, the rest beside it.
+   The panels get their room first (--side each); the board takes what is left, up to the window height. */
+@media (min-aspect-ratio: 13/10) {
+  #app { grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; --side: clamp(200px, 22vw, 330px); padding-left: calc(10px + env(safe-area-inset-left)); padding-right: calc(10px + env(safe-area-inset-right)); padding-top: calc(3px + env(safe-area-inset-top)); padding-bottom: calc(3px + env(safe-area-inset-bottom)); }
+  #boardBox { width: min(calc((100dvh - 8px) * 7.36 / 7.9), 766px, calc(100vw - 2 * var(--side) - 40px - env(safe-area-inset-left) - env(safe-area-inset-right))); }
+  .hud-floor { flex-wrap: wrap; white-space: normal; }
   #hud { flex-direction: column; align-items: stretch; justify-content: center; gap: 14px; max-width: 280px; justify-self: end; width: 100%; padding: 4px; }
   .hud-main { flex: none; } .hud-side { text-align: left; } .stitches { justify-content: flex-start; margin-bottom: 6px; } .thread { justify-content: start; }
   #duelHud { flex: none; grid-template-columns: 1fr; }
   #banner { top: 50%; margin-top: -120px; }
   #panel { align-content: center; max-width: 330px; margin: 0; padding: 4px; gap: 12px; }
 }
-@media (min-aspect-ratio: 11/10) and (min-height: 600px) {
-  .hud-floor { flex-wrap: wrap; } .hud-floor strong { font-size: 27px; } .hud-floor span { font-size: 16px; } .goal b { font-size: 21px; } .goal .bar { height: 18px; border-radius: 10px; }
+@media (min-aspect-ratio: 13/10) and (min-height: 600px) and (min-width: 1200px) {
+  .hud-floor strong { font-size: 27px; } .hud-floor span { font-size: 16px; } .goal b { font-size: 21px; } .goal .bar { height: 18px; border-radius: 10px; }
   .thread canvas { width: 58px; height: 58px; } .thread b { font-size: 38px; } .thread small { font-size: 15px; } .score b { font-size: 34px; }
   .card-text p { font-size: 17px; } .card-text strong { font-size: 21px; margin-left: 0; display: block; } .card-text small { font-size: 14px; } #pattern { width: 84px; height: 84px; } #coach { font-size: 19px; min-height: 80px; }
   .side { padding: 12px 16px; } .side b { font-size: 26px; } .side i { font-size: 17px; } .side .st u { width: 17px; height: 17px; } .mid strong { font-size: 34px; } .mid span { font-size: 17px; }
 }
-@media (max-height: 420px) and (min-aspect-ratio: 11/10) { #card { flex-wrap: wrap; } #pattern { width: 48px; height: 48px; } .card-text { flex: 1; } #coach { min-height: 36px; font-size: 14px; } #panel { gap: 6px; } #tools { gap: 6px; } #tools button { padding: 0 6px; } #tools .icon { width: 48px; } .replay { height: 160px !important; } }
-@media (max-height: 660px) and (max-aspect-ratio: 11/10) { #card { min-height: 62px; padding: 5px 9px; } #pattern { width: 48px; height: 48px; } #coach { min-height: 38px; font-size: 14px; } #hud { min-height: 46px; } #panel { gap: 4px; } #tools button { min-height: 44px; } }
+@media (max-height: 420px) and (min-aspect-ratio: 13/10) { #card { flex-wrap: wrap; } #pattern { width: 48px; height: 48px; } .card-text { flex: 1; } #coach { min-height: 36px; font-size: 14px; } #panel { gap: 6px; } #tools { gap: 6px; } #tools button { padding: 0 6px; } #tools .icon { width: 48px; } .replay { height: 160px !important; } }
+@media (max-height: 660px) and (max-aspect-ratio: 13/10) { #card { min-height: 62px; padding: 5px 9px; } #pattern { width: 48px; height: 48px; } #coach { min-height: 38px; font-size: 14px; } #hud { min-height: 46px; } #panel { gap: 4px; } #tools button { min-height: 44px; } }
+
+#tools svg { flex: none; }
+@media (min-aspect-ratio: 13/10) and (max-width: 1199px) { #undoBtn svg { display: none; } #tools button { padding: 0 6px; } }
 
 /* overlays */
 #overlay:empty { display: none; }
@@ -127,11 +132,11 @@ h2 { font: 800 25px/1.12 var(--slab); text-wrap: balance; } h3 { font: 800 18px 
 #toasts { position: fixed; z-index: 9; left: 50%; transform: translateX(-50%); top: calc(64px + env(safe-area-inset-top)); display: grid; gap: 6px; pointer-events: none; width: min(92vw, 420px); }
 .toast { background: #2d7a46; color: #fff; padding: 8px 14px; border-radius: 12px; text-align: center; box-shadow: 0 4px 0 rgba(0,0,0,.3), inset 0 0 0 2px #2d7a46, inset 0 0 0 3.5px rgba(255,255,255,.4); animation: in .25s; font-size: 15px; } .toast b { display: block; }
 @keyframes in { from { transform: translateY(-20px); opacity: 0; } }
-@media (min-aspect-ratio: 11/10) and (max-height: 560px) {
+@media (min-aspect-ratio: 13/10) and (max-height: 560px) {
   .sheet { width: min(100%, 800px); gap: 8px; } .sheet.title { grid-template-columns: 1fr 1fr; column-gap: 20px; align-items: center; } .sheet.title .L { display: grid; gap: 6px; } .sheet.title .R { display: grid; gap: 8px; }
   .offers { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); } .offer { flex-direction: column; text-align: center; gap: 4px; padding: 8px; } .big { min-height: 46px; font-size: 17px; } .big.main { min-height: 54px; } .hatpick canvas { width: 80px; height: 76px; }
   .end { grid-template-columns: 1fr 1fr; column-gap: 18px; align-items: center; } .end .full { grid-column: 1 / -1; } h2 { font-size: 21px; } .bigscore { font-size: 40px; } .cardy { padding: 12px 14px; }
 }
 .L, .R { display: grid; gap: 11px; }
-@media (max-height: 660px) and (max-aspect-ratio: 11/10) { .L, .R, .sheet { gap: 8px; } .big { min-height: 48px; font-size: 17px; } .big.main { min-height: 56px; font-size: 22px; } .hatpick canvas { width: 82px; height: 78px; } .replay { height: 180px; } h2 { font-size: 21px; } .bigscore { font-size: 42px; } .tagline { font-size: 15px; } }
+@media (max-height: 660px) and (max-aspect-ratio: 13/10) { .L, .R, .sheet { gap: 8px; } .big { min-height: 48px; font-size: 17px; } .big.main { min-height: 56px; font-size: 22px; } .hatpick canvas { width: 82px; height: 78px; } .replay { height: 180px; } h2 { font-size: 21px; } .bigscore { font-size: 42px; } .tagline { font-size: 15px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

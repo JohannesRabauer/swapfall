@@ -16,6 +16,8 @@ Played by hand move by move (opening, floor 2, floor 5, start of a duel), and in
 | After eight floors every hat had every trim | Trims only after some floors, so builds differ |
 | Score jumped before the hits landed | Numbers change when the dolls fall |
 | Goal messages and floor banners covered the board or the result | Banner sits over the info card; goals appear inside the sheets |
+| At 1024x768 the board took its width from the window height alone and pushed the side panels off screen | The panels get their room first, the board takes the rest; 1.3:1 and narrower windows use the stacked layout |
+| The two-player intro was wider than a phone in portrait | Fixed picture widths |
 | "3 in one turn" was reached on the first tap | Goal raised to 4, the big one to 6, score goal to 5,000 |
 
 ## Balance (60 runs per bot)
