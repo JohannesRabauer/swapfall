@@ -1,6 +1,7 @@
 {
   "name": "swapfall",
   "version": "1.0.0",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "description": "A turn-based slapstick tactics game in which you are a hat.",

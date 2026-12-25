@@ -64,3 +64,7 @@ Ein rundenbasiertes Slapstick-Spiel, in dem **du ein Hut bist**. Wer dich trägt
 - Zwischen den Etagen nähst du dir etwas an oder wählst eine von zwei Falltüren. Dahinter warten **besondere Räume**: Durchzug, Karussell, Bohnerwachs, Hitzköpfe, Eilbote.
 
 **Zu zweit:** Zwei Leute ziehen abwechselnd an einem Gerät und klauen sich gegenseitig die Köpfe. **Steuerung:** Antippen oder Klicken; gedrückt halten zeigt, was passieren würde. Tastatur: Pfeile oder WASD, Enter, U zurück, M Ton, Esc Pause. **Starten:** `npm start`, **testen:** `npm test`.
+
+## Licence / Lizenz
+
+[MIT](LICENSE) © 2026 Johannes Rabauer
