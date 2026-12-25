@@ -4,6 +4,14 @@ A turn-based slapstick tactics game in which **you are a hat**. Whoever wears yo
 
 Play it: https://johannesrabauer.github.io/swapfall/ (phone or desktop, German or English)
 
+![Swapfall: the hat on its doll beside the carousel, with red squares about to be hit](docs/screenshots/play.webp)
+
+<p align="center">
+  <img src="docs/screenshots/menu.webp" height="200" alt="Start screen">
+  <img src="docs/screenshots/two-players.webp" height="200" alt="Two players on one device">
+  <img src="docs/screenshots/phone.webp" height="200" alt="On a phone, in German">
+</p>
+
 ## How to play
 
 - **Red squares get hit** after your move. Everything standing there is knocked out, whoever it is.
