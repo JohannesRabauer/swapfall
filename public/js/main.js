@@ -351,7 +351,7 @@ function showTitle() {
     const d = save.daily[today()], mine = save.hats[look];
     const won = mine && mine.knot >= 0 ? `, ${t(mine.knot ? 'hatCrown' : 'hatCrown0', { n: mine.knot })}` : '';
     const records = [save.best ? t('record', { score: num(save.best), floor: save.bestFloor }) : '', d ? t('dailyDone', { score: num(d) }) : ''].filter(Boolean).join(' · ');
-    sheet('title', `<div class="gs-card title"><div class="L"><h1 class="gs-title">Swapfall</h1><p class="gs-tag">${esc(t('tagline'))}</p>
+    sheet('title', `<div class="gs-card title"><div class="L"><h1 class="gs-title">Swapfall</h1><p class="gs-tag">${esc(t('tagline'))}</p><gs-legal game="swapfall"></gs-legal>
       <div class="hatpick">${iconBtn('hp', '‹', t('prevHat'))}<canvas id="hatShow" aria-hidden="true"></canvas><div class="txt"><strong>${esc(t(`hat_${look}`))}</strong><p>${esc(has ? t(`hd_${look}`) : t('locked', { goal: t(`g_${g.id}`) }))}</p>${mine ? `<p class="gs-note">${esc(t('hatRecord', { score: num(mine.best) }) + won)}</p>` : ''}</div>${iconBtn('hn', '›', t('nextHat'))}</div>
       ${save.knotMax ? `<div class="hatpick"><button class="gs-btn icon" id="kp" type="button" aria-label="${esc(t('prevKnot'))}" ${save.knot ? '' : 'disabled'}>−</button><div class="txt c"><strong>${esc(t('knots', { n: save.knot }))}</strong><p>${esc(t(`knot${save.knot}`))}</p></div><button class="gs-btn icon" id="kn" type="button" aria-label="${esc(t('nextKnot'))}" ${save.knot < save.knotMax ? '' : 'disabled'}>+</button></div>` : ''}</div>
       <div class="R">${save.run ? btn('res', esc(t('resumeRun')), 'main') : ''}${btn('go', esc(t('play')), save.run ? '' : 'main', has ? '' : 'disabled')}

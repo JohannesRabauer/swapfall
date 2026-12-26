@@ -54,7 +54,7 @@ test('the page asks no other server for anything and uses relative paths', () =>
   const files = ['index.html', 'style.css', 'series.css', ...readdirSync(new URL('js/', dir)).map((f) => `js/${f}`)];
   for (const f of files) {
     const x = readFileSync(new URL(f, dir), 'utf8').replaceAll('http://www.w3.org/2000/svg', '');
-    assert.doesNotMatch(x, /https?:\/\//, f); assert.doesNotMatch(x, /(src|href)="\//, f);
+    assert.doesNotMatch(x, /https?:\/\/(?!rabauer\.dev\/)/, f); assert.doesNotMatch(x, /(src|href)="\//, f);
   }
   const rules = readFileSync(new URL('js/game.js', dir), 'utf8').replace(/\/\/.*/g, '');
   assert.doesNotMatch(rules, /document|window|Math\.random|Date\b/);
